@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://aysecelik-hukuk.pages.dev/sitemap.xml
