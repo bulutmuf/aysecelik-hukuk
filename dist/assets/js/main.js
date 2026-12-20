@@ -1,6 +1,45 @@
 (function () {
   "use strict";
 
+  /* Page loading bar */
+  var loader = document.querySelector(".page-loader");
+  if (loader) {
+    var bar = loader.querySelector("span");
+    var progress = 0;
+    var raf = null;
+    var finished = false;
+
+    function tick() {
+      progress += (88 - progress) * 0.045;
+      bar.style.width = progress.toFixed(1) + "%";
+      raf = requestAnimationFrame(tick);
+    }
+
+    function reveal() {
+      bar.style.width = "100%";
+      document.documentElement.classList.add("is-ready");
+      setTimeout(function () {
+        loader.style.opacity = "0";
+        document.documentElement.classList.remove("js-loading");
+      }, 420);
+    }
+
+    function finish() {
+      if (finished) return;
+      finished = true;
+      if (raf) cancelAnimationFrame(raf);
+      /* reveal only once the webfonts are ready, so no visible font swap */
+      var fonts = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+      var timeout = new Promise(function (resolve) { setTimeout(resolve, 1500); });
+      Promise.race([fonts, timeout]).then(reveal);
+    }
+
+    raf = requestAnimationFrame(tick);
+    if (document.readyState === "complete") finish();
+    else window.addEventListener("load", finish);
+    setTimeout(finish, 3200);
+  }
+
   /* Hero slider */
   var hero = document.querySelector("[data-hero]");
   if (hero) {
